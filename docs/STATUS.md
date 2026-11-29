@@ -177,3 +177,13 @@ with the cron job paused until activation. Provider runner/Chromium validation,
 enrollment/recovery proof and final end-to-end publication are still pending. No saved draft has
 been published by this work, and the button must remain unavailable until those checks
 succeed. These are implementation tests, not evidence of a successful live deployment.
+
+## Receptionist abuse-limit repair — November 29, 2026
+
+Removed visitor-token and Origin inputs from the rate bucket so rotating tokens
+or allowed origins cannot obtain additional allowances. The existing atomic
+Supabase claim remains, with 30 requests per minute per trusted edge address.
+Missing addresses, claim errors and timeouts deny the request. No migration or
+client permissions changed. Verification: 851 tests passed, 15 skipped; both
+TypeScript checks, changed-file lint and production build passed. Live deployment
+verification is recorded separately in the security report.

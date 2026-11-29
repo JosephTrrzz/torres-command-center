@@ -97,3 +97,7 @@ Reason: retiring the complete execution path avoids a hidden or partially active
 Decision (2026-09-21): retain the public website receptionist and its CRM transcript, lead capture, staff handoff, and availability controls. All other AI product features are excluded from the Command Center. Reporting, opportunity scoring, and future automations use explicit calculations and rules rather than generative AI unless the owner approves a new scope.
 
 Reason: the owner explicitly retained online reception while confirming removal of every other AI feature. Historical migration and retirement records remain for auditability; they do not restore application access.
+
+## D-017 — receptionist allowances are independent of visitor tokens
+
+November 29, 2026: retain the existing atomic Supabase claim and 30-per-minute allowance, but derive its bucket only from the trusted Cloudflare address and current window. Client-supplied tokens and origins cannot create fresh allowances. Missing edge identity and failed claims deny the request. No new schema or permissions are needed.

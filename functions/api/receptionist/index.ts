@@ -1,3 +1,4 @@
+import { claimReceptionistAllowance } from "../../_shared/receptionist-rate-limit";
 import { getSupabaseUrl, type FunctionEnv } from "../../_shared/auth";
 import { createNotification } from "../../_shared/notifications";
 import { websiteChatCrmHref } from "../../_shared/crm-chat";
@@ -55,7 +56,6 @@ type PublicMessage = {
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const maximumBodyBytes = 12 * 1024;
-const requestsPerMinute = 30;
 
 function serviceHeaders(serviceKey: string, prefer?: string) {
   return {
@@ -198,21 +198,6 @@ async function readSessionLead(url: string, serviceKey: string, sessionId: strin
   return rows[0]?.id && uuidPattern.test(rows[0].id) ? rows[0].id : "";
 }
 
-async function applyRateLimit(url: string, serviceKey: string, request: Request, origin: string, token: string) {
-  const remoteAddress = request.headers.get("CF-Connecting-IP") || "unknown";
-  const bucketHash = await sha256(`${origin}|${remoteAddress}|${token.slice(0, 32)}`);
-  const date = new Date();
-  date.setUTCSeconds(0, 0);
-  const windowStart = date.toISOString();
-  const response = await fetch(`${url}/rest/v1/rpc/claim_receptionist_rate_limit`, {
-    method: "POST",
-    headers: serviceHeaders(serviceKey),
-    body: JSON.stringify({ p_bucket_hash: bucketHash, p_window_start: windowStart, p_limit: requestsPerMinute }),
-  });
-  if (!response.ok) return false;
-  return await response.json().catch(() => false) === true;
-}
-
 async function lifecycle(url: string, serviceKey: string, session: SessionRow, action: string, entityType: string, entityId: string, metadata: Record<string, unknown>) {
   await Promise.allSettled([
     fetch(`${url}/rest/v1/audit_events`, { method: "POST", headers: serviceHeaders(serviceKey, "return=minimal"), body: JSON.stringify({ organization_id: session.organization_id, action, entity_type: entityType, entity_id: entityId, source: "website_receptionist", metadata: { client_id: session.client_id, session_id: session.id, ...metadata } }) }),
@@ -290,7 +275,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY || "";
   const clientId = env.RECEPTIONIST_CLIENT_ID?.trim() || "";
   if (!url || !serviceKey || !uuidPattern.test(clientId)) return json({ error: "The receptionist is not configured yet." }, 503, cors);
-  if (!await applyRateLimit(url, serviceKey, request, origin, token || "new")) return json({ error: "Please wait a minute before sending another message." }, 429, cors);
+  if (!await claimReceptionistAllowance(url, serviceKey, request)) return json({ error: "Please wait a minute before sending another message." }, 429, cors);
   const client = await resolveClient(url, serviceKey, clientId);
   if (!client?.organization_id) return json({ error: "The receptionist workspace is unavailable." }, 503, cors);
   const communicationSettings = await readCommunicationSettings(url, serviceKey, client.organization_id);
