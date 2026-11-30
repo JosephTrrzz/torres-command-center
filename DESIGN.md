@@ -205,3 +205,6 @@ Agency owners and administrators use a labeled, keyboard-accessible Client websi
 
 ## Supabase sign-in choices (2026-11-29)
 Private Office offers Apple and Google above the existing email/password form. Provider controls use the same 48px minimum pill shape, ivory surface, gold outline, visible keyboard focus, and responsive stacked layout. Availability comes from Supabase Auth settings: disabled providers say “Not configured yet”; loading and lookup failure never pretend a connection exists. Email, invitation activation, recovery, and the existing session-only default remain. Social callbacks show the branded verification loader and accessible errors. No AI branding or AI requests belong in authentication.
+
+### Client Home glass actions
+The reusable PrivateOfficeNextAction surface (service action and website entry) uses a translucent ivory fill, the shared backdrop blur, bright rim, and 18px radius over the waves. Keep a 20px transparent gap before the full-width website action. Solid fallback surfaces remain for unsupported blur, increased contrast, reduced transparency, and print. No added animation or permission changes.

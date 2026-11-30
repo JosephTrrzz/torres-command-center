@@ -4,6 +4,7 @@
     --workspace-control-radius: 999px;
     --workspace-control-fill: var(--glass-solid);
     --workspace-control-filter: none;
+    --workspace-action-fill: var(--glass-solid);
     --workspace-control-edge: var(--color-border);
     --workspace-control-shadow: var(--glass-rim), 0 4px 14px -8px rgb(19 34 56 / .22);
     --glass-canvas: var(--color-brand-ivory);
@@ -73,6 +74,16 @@
     box-shadow: var(--glass-rim);
   }
   .app-shell[data-shell-variant] .report-card.selected { border-color: var(--color-brand-brass); }
+  /* Client home actions sit directly over the waves, with one frosted layer. */
+  .app-shell[data-shell-variant] .private-office-next-action {
+    background: var(--glass-light), var(--workspace-action-fill);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--glass-radius);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  .private-office-home > .private-office-next-action { margin-top: 20px; }
   .app-shell[data-shell-variant] .notification-bell { color: var(--color-brand-navy); }
   /* Supersede the legacy dark bell skin without changing its accessible control. */
   .app-shell[data-shell-variant] .notification-trigger {
@@ -139,6 +150,7 @@
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .app-shell[data-shell-variant] {
       --workspace-control-fill: rgb(250 249 245 / .82);
+      --workspace-action-fill: rgb(250 249 245 / .68);
       --workspace-control-filter: blur(16px) saturate(130%);
       --workspace-control-edge: rgb(255 255 255 / .94);
     }
@@ -163,6 +175,7 @@
     .workspace-waves { display: none !important; }
     .app-shell[data-shell-variant] {
       --workspace-control-fill: var(--glass-solid);
+      --workspace-action-fill: var(--glass-solid);
       --workspace-control-filter: none;
       --workspace-control-edge: var(--color-border);
       --workspace-control-shadow: none;
