@@ -187,3 +187,7 @@ Missing addresses, claim errors and timeouts deny the request. No migration or
 client permissions changed. Verification: 851 tests passed, 15 skipped; both
 TypeScript checks, changed-file lint and production build passed. Live deployment
 verification is recorded separately in the security report.
+
+## 2026-11-29: Login provider integration
+Implemented Apple/Google PKCE login alongside email/password, provider availability states, one-time/expiring callbacks, workspace checks, and safe return-path validation. Supabase still requires provider setup before either social option can be used. The earlier direct build omitted public Supabase configuration; restored the configured public build settings and verified the live bundle includes the correct project. Provider secrets are not build variables. End-to-end provider authorization is pending dashboard access and provider credentials.
+Validation: 868 tests passed, 15 skipped; application and Functions type checks passed; production export passed. Application lint passed with generated output and third-party Vanta vendor bundles excluded (the unfiltered lint mistakes a minified WebGL method for a React hook). Scanned 94 exported HTML/JS/JSON files: no private-key patterns or service-role JWTs found. The login and its loaded scripts contain the expected public Supabase configuration and no ChatGPT/OpenAI references. Actual Apple/Google account authorization remains untested until providers are enabled.

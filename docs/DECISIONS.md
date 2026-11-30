@@ -101,3 +101,8 @@ Reason: the owner explicitly retained online reception while confirming removal 
 ## D-017 — receptionist allowances are independent of visitor tokens
 
 November 29, 2026: retain the existing atomic Supabase claim and 30-per-minute allowance, but derive its bucket only from the trusted Cloudflare address and current window. Client-supplied tokens and origins cannot create fresh allowances. Missing edge identity and failed claims deny the request. No new schema or permissions are needed.
+
+## 2026-11-29: Supabase social login with PKCE
+Apple and Google use Supabase's hosted authorization endpoint with S256 PKCE and a fixed same-origin /login/ callback. The verifier stays in tab-scoped session storage for at most ten minutes and is consumed once. Callback codes are removed from browser history before exchange. Existing active profiles and workspace assignments determine access, never provider metadata. Unassigned customer sessions are revoked locally. Return paths reject external, backslash, control-character, and malformed encoded URLs. Login responses use no-referrer and no-store. Public Supabase publishable/anon and Turnstile site keys are intentionally public; provider secrets and service-role credentials must remain server-side.
+
+Supabase currently reports Apple and Google disabled; email is enabled. Provider credentials, exact callback allowlisting, and real account sign-in tests remain external setup requirements. The integration does not create client memberships or enable public workspace enrollment. No schema migration is required.

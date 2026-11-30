@@ -56,3 +56,13 @@ nav a em{background:#eee4d2}
 
 /* Never reveal a cached authenticated screen during history restoration. */
 html[data-session-locked=true] .app-shell { visibility: hidden !important; }
+
+/* Provider controls share the existing Private Office login surface. */
+.login-provider-options { display: grid; gap: 12px; margin-bottom: 20px; }
+.login-provider-button { min-height: 48px; padding: 12px 20px; border: 1px solid #c4ad85; border-radius: 999px; background: #fffdf8; color: #182333; font: inherit; font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; cursor: pointer; }
+.login-provider-button:hover:not(:disabled) { background: #f1e8d8; }
+.login-provider-button:focus-visible { outline: 3px solid #906729; outline-offset: 3px; }
+.login-provider-button:disabled { cursor: not-allowed; color: #625b50; background: #f5f1e9; }
+.login-provider-button small { font-size: 11px; font-weight: 400; }
+.login-email-divider { display: flex; gap: 12px; align-items: center; color: #6b6257; font-size: 12px; margin: 20px 0; }
+.login-email-divider::before, .login-email-divider::after { content: ""; height: 1px; flex: 1; background: #ddd1be; }

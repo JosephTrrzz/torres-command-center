@@ -66,7 +66,12 @@ export function defaultRouteForRole(role: AppRole) {
 }
 
 export function isSafeReturnTo(path: string | null) {
-  return Boolean(path?.startsWith("/") && !path.startsWith("//"));
+  if (!path || !path.startsWith("/") || path.startsWith("//") || /[\\\x00-\x20\x7f]/.test(path)) return false;
+  try {
+    const decoded = decodeURIComponent(path);
+    if (decoded.startsWith("//") || /[\\\x00-\x20\x7f]/.test(decoded)) return false;
+    return new URL(path, "https://workspace.invalid").origin === "https://workspace.invalid";
+  } catch { return false; }
 }
 
 function matchesRoute(pathname: string, route: string) {

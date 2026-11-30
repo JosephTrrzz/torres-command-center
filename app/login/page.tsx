@@ -4,12 +4,14 @@ import { useWaveMotion } from "../../components/wave-motion";
 import { WaveBackground } from "../../components/wave-background";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { appRoleForOrganizationRole, canAccessPath, defaultRouteForRole, isSafeReturnTo } from "../../lib/access-control";
 import { createAuthSession, createAuthSessionFromTokens, requestPasswordReset, storeAuthSession } from "../../lib/supabase-auth";
 import { BrandedAppLoader, prepareSignatureEntryHandoff } from "../../components/loading-system";
 import { TurnstileChallenge } from "../../components/turnstile";
+
+import { availableLoginProviders, beginProviderLogin, finishProviderLogin, type LoginProvider } from "../../lib/supabase-oauth";
 
 export default function LoginPage() {
   const { animationPaused } = useWaveMotion();
@@ -23,6 +25,44 @@ export default function LoginPage() {
   const [challengeKey, setChallengeKey] = useState(0);
   const [inviteSession, setInviteSession] = useState<{ access_token: string; refresh_token?: string; expires_at?: number; user: { id: string; email?: string } } | null>(null);
   const router = useRouter();
+  const oauthHandled = useRef(false);
+  const [providers, setProviders] = useState<{ apple: boolean; google: boolean } | null>(null);
+  const [providerNotice, setProviderNotice] = useState("");
+
+  useEffect(() => {
+    void availableLoginProviders().then(setProviders).catch(() => {
+      setProviders({ apple: false, google: false });
+      setProviderNotice("Other sign-in options are unavailable. Please use email.");
+    });
+    const query = new URLSearchParams(window.location.search);
+    const callbackHash = new URLSearchParams(window.location.hash.slice(1));
+    if (oauthHandled.current || (!query.has("code") && !query.has("error") && !callbackHash.has("error"))) return;
+    oauthHandled.current = true;
+    const code = query.get("code");
+    const failed = query.has("error") || callbackHash.has("error");
+    window.history.replaceState({}, document.title, window.location.pathname);
+    setBusy(true);
+    void finishProviderLogin(code, failed).then(({ session, remember: persist, returnTo }) => {
+      storeAuthSession(session, persist ? "local" : "session");
+      const role = appRoleForOrganizationRole(session.organization?.role, session.profile.role);
+      prepareSignatureEntryHandoff();
+      router.replace(returnTo && canAccessPath(role, returnTo) ? returnTo : defaultRouteForRole(role));
+    }).catch((error) => {
+      setMessage(error instanceof Error ? error.message : "Unable to sign in. Please try again.");
+      setBusy(false);
+    });
+  }, [router]);
+
+  async function providerSignIn(provider: LoginProvider) {
+    if (!providers?.[provider]) return;
+    setBusy(true); setMessage("");
+    try {
+      window.location.assign(await beginProviderLogin(provider, remember, new URLSearchParams(window.location.search).get("returnTo")));
+    } catch {
+      setMessage("Unable to start sign-in. Allow browser storage and try again, or use email.");
+      setBusy(false);
+    }
+  }
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
   useEffect(() => {
@@ -117,6 +157,14 @@ export default function LoginPage() {
           <label htmlFor="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autoComplete="new-password" minLength={8} required />
           <button className="button button-login" type="submit" disabled={busy}>{busy ? "Activating…" : "Activate account"}<span>→︎</span></button>
         </form> : <form onSubmit={signIn}>
+          <div className="login-provider-options" aria-label="Sign-in options">
+            {(["apple", "google"] as const).map((provider) => <button key={provider} className="login-provider-button" type="button" disabled={!providers?.[provider]} onClick={() => void providerSignIn(provider)}>
+              <span>Continue with {provider === "apple" ? "Apple" : "Google"}</span>
+              {!providers?.[provider] && <small>{providers ? "Not configured yet" : "Checking availability…"}</small>}
+            </button>)}
+          </div>
+          {providerNotice && <p className="login-notice" role="status">{providerNotice}</p>}
+          <div className="login-email-divider"><span>or continue with email</span></div>
           <label htmlFor="email">Work email</label>
           <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label htmlFor="password">Password</label>

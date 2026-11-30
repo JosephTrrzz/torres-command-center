@@ -202,3 +202,6 @@ confirmation disabled until saved through the existing draft workflow.
 
 ### Managed website selection
 Agency owners and administrators use a labeled, keyboard-accessible Client website selector above the Website workspace and editor. It lists only server-authorized clients; unconnected sites show setup guidance rather than another site's preview. Clients never receive this directory. Switching from the editor confirms saving, waits for a successful saved checkpoint, and performs a full navigation so iframe state and pending replies cannot cross websites. Selected client scope persists in editor links and every API request. The selector fills available width on mobile and adds no motion.
+
+## Supabase sign-in choices (2026-11-29)
+Private Office offers Apple and Google above the existing email/password form. Provider controls use the same 48px minimum pill shape, ivory surface, gold outline, visible keyboard focus, and responsive stacked layout. Availability comes from Supabase Auth settings: disabled providers say “Not configured yet”; loading and lookup failure never pretend a connection exists. Email, invitation activation, recovery, and the existing session-only default remain. Social callbacks show the branded verification loader and accessible errors. No AI branding or AI requests belong in authentication.

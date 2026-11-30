@@ -10,6 +10,8 @@
   X-Frame-Options: DENY
 
 /login/*
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store, max-age=0
 
 https://torres-command-center-app.pages.dev/*
