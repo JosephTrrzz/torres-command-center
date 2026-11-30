@@ -66,3 +66,6 @@ html[data-session-locked=true] .app-shell { visibility: hidden !important; }
 .login-provider-button small { font-size: 11px; font-weight: 400; }
 .login-email-divider { display: flex; gap: 12px; align-items: center; color: #6b6257; font-size: 12px; margin: 20px 0; }
 .login-email-divider::before, .login-email-divider::after { content: ""; height: 1px; flex: 1; background: #ddd1be; }
+
+.login-provider-label { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.login-provider-logo { flex: 0 0 20px; width: 20px; height: 20px; }
